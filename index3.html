@@ -1,0 +1,739 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONO MARKET</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f7f7f7;
+  color: #171717;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: white;
+  padding: 18px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+nav {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+button {
+  background: #171717;
+  color: white;
+  border: none;
+  padding: 12px 17px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #444;
+}
+
+.light-button:hover {
+  background: #ddd;
+  color: #171717;
+}
+
+
+
+
+.hero {
+  margin: 28px 6%;
+  padding: 65px 25px;
+  background: white;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 43px;
+  margin: 0 0 15px;
+}
+
+.hero p {
+  color: #777;
+  font-size: 16px;
+}
+
+.search {
+  max-width: 500px;
+  margin: 25px auto 0;
+}
+
+input, textarea {
+  width: 100%;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 9px;
+  padding: 14px;
+  font-size: 15px;
+  margin: 7px 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px 25px;
+}
+
+.section-title {
+  font-size: 27px;
+  margin-bottom: 22px;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.product {
+  background: white;
+  border-radius: 13px;
+  overflow: hidden;
+  border: 1px solid #eee;
+}
+
+.product img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  background: #eee;
+}
+
+.product-info {
+  padding: 18px;
+}
+
+.product-info h3 {
+  margin: 0 0 10px;
+}
+
+.price {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.muted {
+  color: #888;
+  font-size: 13px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #eee;
+  padding: 25px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+}
+
+.panel[hidden] {
+  display: none !important;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+.panel button {
+  margin: 5px 5px 5px 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.chat-box {
+  background: #f7f7f7;
+  padding: 15px;
+  border-radius: 12px;
+  min-height: 180px;
+  max-height: 350px;
+  overflow-y: auto;
+  margin: 15px 0;
+}
+
+.message {
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 8px 0;
+  max-width: 80%;
+  overflow-wrap: anywhere;
+}
+
+.message.mine {
+  background: #222;
+  color: white;
+  margin-left: auto;
+}
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 15px;
+}
+
+.chat-list button {
+  width: 100%;
+  margin-bottom: 8px;
+  text-align: left;
+}
+
+footer {
+  background: white;
+  text-align: center;
+  padding: 35px;
+  margin-top: 60px;
+  color: #888;
+}
+
+@media(max-width:750px) {
+  .products {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  .chat-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width:480px) {
+  .products {
+    grid-template-columns: 1fr;
+  }
+
+  header {
+    padding: 15px;
+    gap: 12px;
+  }
+
+  .logo {
+    font-size: 21px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">MONO.</div>
+
+  <nav>
+    <button class="light-button"
+      onclick="showSection('catalog')">Каталог</button>
+
+    <button class="light-button"
+      onclick="showSection('buyer')">Покупатель</button>
+
+    <button onclick="showSection('seller')">
+      Продавец
+    </button>
+
+    <button class="light-button"
+      onclick="showSection('chats')">Сообщения</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Покупай то, что нравится.</h1>
+  <p>Товары от разных продавцов в одном месте.</p>
+
+  <div class="search">
+    <input id="search"
+      placeholder="Что будем искать?"
+      oninput="renderProducts()">
+  </div>
+</section>
+
+<div class="container">
+
+  <!-- КАТАЛОГ -->
+
+  <section id="catalog">
+    <h2 class="section-title">Популярные товары</h2>
+    <div class="products" id="products"></div>
+  </section>
+
+  <!-- КАБИНЕТ ПРОДАВЦА -->
+
+  <section class="panel" id="seller" hidden>
+    <h2>Кабинет продавца</h2>
+    <p class="muted">Управляй своими товарами.</p>
+
+    <input id="sellerName"
+      placeholder="Имя продавца">
+
+    <input id="productName"
+      placeholder="Название товара">
+
+    <input id="productPrice"
+      type="number" min="1"
+      placeholder="Цена в рублях">
+
+    <textarea id="productDescription"
+      placeholder="Описание товара"></textarea>
+
+    <label>Фотография товара</label>
+    <input id="productPhoto" type="file" accept="image/*">
+
+    <button onclick="addProduct()">
+      + Добавить товар
+    </button>
+
+    <h3>Мои товары</h3>
+    <div id="myProducts"></div>
+  </section>
+
+  <!-- КАБИНЕТ ПОКУПАТЕЛЯ -->
+
+  <section class="panel" id="buyer" hidden>
+    <h2>Личный кабинет покупателя</h2>
+
+    <input id="buyerName"
+      placeholder="Твоё имя">
+
+    <button onclick="saveBuyer()">
+      Сохранить профиль
+    </button>
+
+    <h3>Мои заказы</h3>
+    <div id="myOrders">Пока заказов нет.</div>
+
+    <h3>Мои сообщения</h3>
+    <button onclick="showSection('chats')">
+      Открыть переписки
+    </button>
+  </section>
+
+  <!-- ЧАТЫ -->
+
+  <section class="panel" id="chats" hidden>
+    <h2>Сообщения</h2>
+
+    <div class="chat-layout">
+      <div class="chat-list" id="chatList">
+        Пока нет переписок.
+      </div>
+
+      <div>
+        <h3 id="chatTitle">Выбери диалог</h3>
+        <p id="onlineStatus" class="muted"></p>
+
+        <div class="chat-box" id="chatMessages">
+          Здесь будут сообщения.
+        </div>
+
+        <p id="typing" class="muted"></p>
+
+        <input id="messageInput"
+          placeholder="Напиши сообщение..."
+          oninput="showTyping()"
+          onkeydown="if(event.key==='Enter') sendMessage()">
+
+        <button onclick="sendMessage()">Отправить</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="logo">MONO.</div>
+  <p>Современный маркетплейс.</p>
+  © 2026 MONO MARKET
+</footer>
+
+<script>
+const defaultProducts = [
+  {
+    id: 1,
+    name: "Кроссовки",
+    price: 4990,
+    seller: "Алексей",
+    description: "Удобные повседневные кроссовки.",
+    photo: "",
+    demo: "👟"
+  },
+  {
+    id: 2,
+    name: "Наушники",
+    price: 2490,
+    seller: "Максим",
+    description: "Наушники для музыки.",
+    photo: "",
+    demo: "🎧"
+  },
+  {
+    id: 3,
+    name: "Часы",
+    price: 6990,
+    seller: "Дмитрий",
+    description: "Стильные наручные часы.",
+    photo: "",
+    demo: "⌚"
+  }
+];
+
+let products = JSON.parse(
+  localStorage.getItem("mono_products_v3") || "null"
+) || defaultProducts;
+
+let chats = JSON.parse(
+  localStorage.getItem("mono_chats_v3") || "{}"
+);
+
+let orders = JSON.parse(
+  localStorage.getItem("mono_orders_v3") || "[]"
+);
+
+let buyer = localStorage.getItem("mono_buyer") || "";
+let activeChat = "";
+let typingTimer;
+
+function saveAll() {
+  localStorage.setItem("mono_products_v3",
+    JSON.stringify(products));
+  localStorage.setItem("mono_chats_v3",
+    JSON.stringify(chats));
+  localStorage.setItem("mono_orders_v3",
+    JSON.stringify(orders));
+}
+
+function showSection(id) {
+  ["catalog", "seller", "buyer", "chats"].forEach(name => {
+    document.getElementById(name).hidden = name !== id;
+  });
+
+  if (id === "seller") renderMyProducts();
+  if (id === "buyer") renderOrders();
+  if (id === "chats") renderChats();
+
+  if (id === "catalog") {
+    document.getElementById("catalog").scrollIntoView();
+  } else {
+    document.getElementById(id).scrollIntoView();
+  }
+}
+
+function renderProducts() {
+  const container = document.getElementById("products");
+  const query = document.getElementById("search").value.toLowerCase();
+
+  container.innerHTML = "";
+
+  products.filter(p =>
+    p.name.toLowerCase().includes(query)
+  ).forEach(p => {
+    const card = document.createElement("article");
+    card.className = "product";
+
+    if (p.photo) {
+      const img = document.createElement("img");
+      img.src = p.photo;
+      img.alt = p.name;
+      card.append(img);
+    } else {
+      const placeholder = document.createElement("div");
+      placeholder.style.cssText =
+        "height:230px;display:grid;place-items:center;background:#eee;font-size:65px";
+      placeholder.textContent = p.demo || "📦";
+      card.append(placeholder);
+    }
+
+    const info = document.createElement("div");
+    info.className = "product-info";
+
+    const title = document.createElement("h3");
+    title.textContent = p.name;
+
+    const seller = document.createElement("p");
+    seller.className = "muted";
+    seller.textContent = "Продавец: " + p.seller;
+
+    const description = document.createElement("p");
+    description.textContent = p.description || "";
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent =
+      p.price.toLocaleString("ru-RU") + " ₽";
+
+    const orderButton = document.createElement("button");
+    orderButton.textContent = "Заказать";
+    orderButton.onclick = () => orderProduct(p.id);
+
+    info.append(title, seller, description, price, orderButton);
+    card.append(info);
+    container.append(card);
+  });
+}
+
+function addProduct() {
+  const name = document.getElementById("productName").value.trim();
+  const price = Number(document.getElementById("productPrice").value);
+  const seller = document.getElementById("sellerName").value.trim();
+  const description =
+    document.getElementById("productDescription").value.trim();
+  const file = document.getElementById("productPhoto").files[0];
+
+  if (!name || !seller || !Number.isFinite(price) || price <= 0) {
+    alert("Заполни название, имя продавца и правильную цену.");
+    return;
+  }
+
+  function finish(photo) {
+    products.push({
+      id: Date.now(),
+      name,
+      price,
+      seller,
+      description,
+      photo,
+      demo: "📦"
+    });
+
+    saveAll();
+    renderProducts();
+    renderMyProducts();
+
+    document.getElementById("productName").value = "";
+    document.getElementById("productPrice").value = "";
+    document.getElementById("productDescription").value = "";
+    document.getElementById("productPhoto").value = "";
+
+    alert("Товар добавлен!");
+  }
+
+  if (file) {
+    if (!file.type.startsWith("image/") ||
+        file.size > 700 * 1024) {
+      alert("Выбери изображение размером до 700 КБ.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = e => finish(e.target.result);
+    reader.readAsDataURL(file);
+  } else {
+    finish("");
+  }
+}
+
+function renderMyProducts() {
+  const box = document.getElementById("myProducts");
+  box.innerHTML = "";
+
+  const seller = document.getElementById("sellerName").value.trim();
+
+  products.filter(p => p.seller === seller).forEach(p => {
+    const item = document.createElement("p");
+    item.textContent = p.name + " — " +
+      p.price.toLocaleString("ru-RU") + " ₽ ";
+
+    const remove = document.createElement("button");
+    remove.textContent = "Удалить";
+    remove.onclick = () => {
+      products = products.filter(x => x.id !== p.id);
+      saveAll();
+      renderProducts();
+      renderMyProducts();
+    };
+
+    item.append(remove);
+    box.append(item);
+  });
+}
+
+function saveBuyer() {
+  buyer = document.getElementById("buyerName").value.trim();
+
+  if (!buyer) {
+    alert("Введи своё имя.");
+    return;
+  }
+
+  localStorage.setItem("mono_buyer", buyer);
+  alert("Профиль сохранён!");
+}
+
+function orderProduct(id) {
+  if (!buyer) {
+    buyer = prompt("Как тебя зовут?");
+    if (!buyer || !buyer.trim()) return;
+    buyer = buyer.trim();
+    localStorage.setItem("mono_buyer", buyer);
+  }
+
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+
+  const key = buyer + "|" + p.seller;
+
+  if (!chats[key]) {
+    chats[key] = [];
+  }
+
+  orders.push({
+    id: Date.now(),
+    buyer,
+    seller: p.seller,
+    product: p.name,
+    price: p.price
+  });
+
+  chats[key].push({
+    from: buyer,
+    text: "Здравствуйте! Хочу заказать товар: " +
+      p.name + " за " +
+      p.price.toLocaleString("ru-RU") + " ₽.",
+    time: new Date().toLocaleTimeString("ru-RU",
+      {hour:"2-digit",minute:"2-digit"})
+  });
+
+  saveAll();
+  activeChat = key;
+  showSection("chats");
+  renderChats();
+}
+
+function renderOrders() {
+  const box = document.getElementById("myOrders");
+  box.innerHTML = "";
+
+  const mine = orders.filter(o => o.buyer === buyer);
+
+  if (!mine.length) {
+    box.textContent = "Пока заказов нет.";
+    return;
+  }
+
+  mine.forEach(o => {
+    const line = document.createElement("p");
+    line.textContent = o.product + " — " +
+      o.price.toLocaleString("ru-RU") + " ₽";
+
+    box.append(line);
+  });
+}
+
+function renderChats() {
+  const list = document.getElementById("chatList");
+  list.innerHTML = "";
+
+  const keys = Object.keys(chats);
+
+  if (!keys.length) {
+    list.textContent = "Пока нет переписок.";
+  }
+
+  keys.forEach(key => {
+    const button = document.createElement("button");
+    button.textContent = key.split("|")[1] || "Продавец";
+    button.onclick = () => {
+      activeChat = key;
+      renderChats();
+    };
+    list.append(button);
+  });
+
+  if (!activeChat || !chats[activeChat]) return;
+
+  const seller = activeChat.split("|")[1];
+
+  document.getElementById("chatTitle").textContent =
+    "Продавец: " + seller;
+
+  document.getElementById("onlineStatus").textContent =
+    "Демонстрационный статус продавца";
+
+  const messages = document.getElementById("chatMessages");
+  messages.innerHTML = "";
+
+  chats[activeChat].forEach(m => {
+    const bubble = document.createElement("div");
+    bubble.className = "message" +
+      (m.from === buyer ? " mine" : "");
+
+    bubble.textContent = m.text + " · " + m.time;
+    messages.append(bubble);
+  });
+
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function showTyping() {
+  document.getElementById("typing").textContent =
+    document.getElementById("messageInput").value
+      ? "Ты печатаешь..."
+      : "";
+
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => {
+    document.getElementById("typing").textContent = "";
+  }, 1200);
+}
+
+function sendMessage() {
+  const input = document.getElementById("messageInput");
+  const text = input.value.trim();
+
+  if (!text || !activeChat) return;
+
+  chats[activeChat].push({
+    from: buyer,
+    text,
+    time: new Date().toLocaleTimeString("ru-RU",
+      {hour:"2-digit",minute:"2-digit"})
+  });
+
+  input.value = "";
+  document.getElementById("typing").textContent = "";
+
+  saveAll();
+  renderChats();
+}
+
+document.getElementById("buyerName").value = buyer;
+
+renderProducts();
+</script>
+
+</body>
+</html>
